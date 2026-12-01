@@ -101,7 +101,7 @@ e5 = T(5) - y5;
 e = abs(e1) + abs(e2) + abs(e3) + abs(e4) + abs(e5);
 
 % write training algorithm
-eta = 0.1;      % learning rate, 0 < eta < 1
+eta = 0.1;      
 iteration  = 0;
 while e ~= 0
     iteration  = iteration  + 1;
@@ -137,13 +137,31 @@ while e ~= 0
     e4 = T(4) - y4;
     e5 = T(5) - y5;
 
-	% calculate the total error for these 5 inputs
 	e = abs(e1) + abs(e2) + abs(e3) + abs(e4) + abs(e5);
 end
 
 fprintf('Training finished after %d iteration\n', iteration );
 fprintf('w1 = %.4f, w2 = %.4f, b = %.4f\n', w1, w2, b);
 
+%% TESTING ON ALL FRUITS
+x1_all = [hsv_value_A1 hsv_value_A2 hsv_value_A3 hsv_value_A4 hsv_value_A5 ...
+    hsv_value_A6 hsv_value_A7 hsv_value_A8 hsv_value_A9 ...
+    hsv_value_P1 hsv_value_P2 hsv_value_P3 hsv_value_P4];
+x2_all = [metric_A1 metric_A2 metric_A3 metric_A4 metric_A5 ...
+    metric_A6 metric_A7 metric_A8 metric_A9 ...
+    metric_P1 metric_P2 metric_P3 metric_P4];
+
+names = {'apple_04','apple_05','apple_06','apple_07','apple_11','apple_12', ...
+    'apple_13','apple_17','apple_19','pear_01','pear_02','pear_03','pear_09'};
+
+for i = 1:13
+    v = x1_all(i)*w1 + x2_all(i)*w2 + b;
+    if v > 0
+        fprintf('%s -> apple\n', names{i});
+    else
+        fprintf('%s -> pear\n', names{i});
+    end
+end
 
 %% ADDITIONAL TASK: Naive Bayes Classifier
 
@@ -173,4 +191,18 @@ for n = 1:5
         y_nb = -1;
     end
     fprintf('Example %d: y = %2d, desired = %2d\n', n, y_nb, T(n));
+end
+
+%% NAIVE BAYES TESTING ON ALL FRUITS
+fprintf('\nNaive Bayes testing on all fruits:\n');
+for i = 1:13
+    score_apple = prior_apple * gauss(x1_all(i), mu_x1_apple, sd_x1_apple) ...
+        * gauss(x2_all(i), mu_x2_apple, sd_x2_apple);
+    score_pear  = prior_pear  * gauss(x1_all(i), mu_x1_pear,  sd_x1_pear) ...
+        * gauss(x2_all(i), mu_x2_pear,  sd_x2_pear);
+    if score_apple > score_pear
+        fprintf('%s -> apple\n', names{i});
+    else
+        fprintf('%s -> pear\n', names{i});
+    end
 end
